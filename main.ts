@@ -29,6 +29,20 @@ const TEXT =
   'letter deserves to be read: slowly, and then once more, to be sure ' +
   'it was really there.';
 
+// The bounty requires the entry text to be 1-1,000 Unicode code points
+// and not whitespace only (RULES.txt). Validate before writing anything:
+// a later edit of TEXT that breaks the rule must fail loudly here instead
+// of silently shipping an invalid file.
+const codePoints = [...TEXT].length;
+if (codePoints < 1 || codePoints > 1000) {
+  throw new Error(
+    `entry text must be 1-1000 code points, got ${codePoints}`,
+  );
+}
+if (TEXT.trim().length === 0) {
+  throw new Error('entry text must not be whitespace only');
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, 'entry.txt'), TEXT, 'utf8');
